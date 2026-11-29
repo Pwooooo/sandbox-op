@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 2400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sweepHighlight {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+.animate-draw-line {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: drawLine 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-bar {
+  transform-origin: bottom;
+  animation: barGrow 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.animate-sweep {
+  animation: sweepHighlight 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.4s backwards;
+}
