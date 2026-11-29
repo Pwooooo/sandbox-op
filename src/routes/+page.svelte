@@ -35,13 +35,20 @@
   }
 
   function bookingsLinePath() {
-    return bookings
-      .map((b, i) => {
-        const px = 110 + i * 138;
-        const py = 470 - (b.pct / 85) * 300;
-        return `${i === 0 ? 'M' : 'L'} ${px} ${py.toFixed(1)}`;
-      })
-      .join(' ');
+    const pts = bookings.map((b, i) => [110 + i * 138, 470 - (b.pct / 85) * 300]);
+    let d = `M ${pts[0][0]} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[Math.max(0, i - 1)];
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[i + 1];
+      const [x3, y3] = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = x1 + (x2 - x0) / 6;
+      const cp1y = y1 + (y2 - y0) / 6;
+      const cp2x = x2 - (x3 - x1) / 6;
+      const cp2y = y2 - (y3 - y1) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+    return d;
   }
 
   function replay() {
@@ -134,21 +141,21 @@
           <svg id="asset-svg" viewBox="0 0 1320 560" class="w-full max-w-5xl rounded-2xl">
             <defs>
               <linearGradient id="stockFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32" />
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.30" />
                 <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <rect x="4" y="4" width="1312" height="552" rx="24" fill="#101218" stroke="#334155" stroke-width="2" />
-            <text x="56" y="54" fill="#94a3b8" font-size="22" font-weight="700" font-family="Inter, sans-serif">Roblox Corporation • NYSE: RBLX</text>
+            <rect x="0" y="0" width="1320" height="560" rx="24" fill="#0d0d0f" />
+            <text x="56" y="54" fill="#a1a1aa" font-size="22" font-weight="700" font-family="Inter, sans-serif">Roblox Corporation • NYSE: RBLX</text>
             <text x="56" y="114" fill="#ffffff" font-size="52" font-weight="800" font-family="Inter, sans-serif">$57.38</text>
-            <text x="245" y="110" fill="#ef4444" font-size="26" font-weight="700" font-family="Inter, sans-serif">USD  -37.65 (-39.62%) ↓</text>
+            <text x="266" y="110" fill="#ef4444" font-size="26" font-weight="700" font-family="Inter, sans-serif">USD  -37.65 (-39.62%) ↓</text>
             {#each [100, 80, 60, 40] as val}
               {@const y = 460 - ((val - 30) / 75) * 320}
-              <line x1="80" y1={y} x2="1240" y2={y} stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6 6" />
-              <text x="64" y={y + 5} fill="#64748b" font-size="16" text-anchor="end" font-family="monospace">{val}</text>
+              <line x1="80" y1={y} x2="1240" y2={y} stroke="#1f1f23" stroke-width="1.5" stroke-dasharray="6 6" />
+              <text x="64" y={y + 5} fill="#71717a" font-size="16" text-anchor="end" font-family="monospace">{val}</text>
             {/each}
             {#each ['Dec', 'Feb', 'Apr', 'Jun', 'Aug', 'Oct'] as m, i}
-              <text x={80 + (i / 5) * 1160} y="498" fill="#94a3b8" font-size="18" text-anchor="middle" font-family="Inter, sans-serif">{m}</text>
+              <text x={80 + (i / 5) * 1160} y="498" fill="#a1a1aa" font-size="18" text-anchor="middle" font-family="Inter, sans-serif">{m}</text>
             {/each}
             <path d="{stockSvgPath()} L 1240 460 L 80 460 Z" fill="url(#stockFill)" />
             <path d={stockSvgPath()} fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="animate-draw-line" />
@@ -156,48 +163,50 @@
           </svg>
         {:else if activeTab === 'bookings'}
           <svg id="asset-svg" viewBox="0 0 1320 560" class="w-full max-w-5xl rounded-2xl">
-            <rect x="4" y="4" width="1312" height="552" rx="24" fill="#101218" stroke="#334155" stroke-width="2" />
+            <defs>
+              <filter id="lineGlow" x="-10%" y="-20%" width="120%" height="140%">
+                <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#ffffff" flood-opacity="0.35" />
+              </filter>
+            </defs>
+            <rect x="0" y="0" width="1320" height="560" rx="24" fill="#0d0d0f" />
             <text x="56" y="54" fill="#ffffff" font-size="34" font-weight="800" font-family="Inter, sans-serif">Roblox Bookings ($ in millions)</text>
-            <text x="56" y="88" fill="#94a3b8" font-size="18" font-family="Inter, sans-serif">2026 Outlook Cut • Q1 2026 Growth Slowdown</text>
+            <text x="56" y="88" fill="#a1a1aa" font-size="18" font-family="Inter, sans-serif">2026 Outlook Cut • Q1 2026 Growth Slowdown</text>
             {#each bookings as b, i}
               {@const bx = 76 + i * 138}
               {@const bh = (b.val / 2400) * 310}
               {@const by = 470 - bh}
               <rect x={bx} y={by} width="68" height={bh} rx="10" fill={b.drop ? '#ef4444' : '#3b82f6'} style="animation-delay: {i * 70}ms" class="animate-bar" />
-              <text x={bx + 34} y={by - 14} fill={b.drop ? '#fca5a5' : '#e2e8f0'} font-size="17" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">${b.val.toLocaleString()}</text>
-              <text x={bx + 34} y="502" fill={b.drop ? '#f87171' : '#94a3b8'} font-size="17" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">{b.q}</text>
+              <text x={bx + 34} y={by - 14} fill={b.drop ? '#fca5a5' : '#e4e4e7'} font-size="17" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">${b.val.toLocaleString()}</text>
+              <text x={bx + 34} y="502" fill={b.drop ? '#f87171' : '#a1a1aa'} font-size="17" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">{b.q}</text>
             {/each}
-            <path d={bookingsLinePath()} fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" class="animate-draw-line" />
+            <path d={bookingsLinePath()} fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)" class="animate-draw-line" />
           </svg>
         {:else if activeTab === 'sec10q'}
           <svg id="asset-svg" viewBox="0 0 1320 560" class="w-full max-w-5xl rounded-2xl">
-            <rect x="4" y="4" width="1312" height="552" rx="24" fill="#101218" stroke="#334155" stroke-width="2" />
-            <text x="56" y="58" fill="#e2e8f0" font-size="24" font-weight="800" font-family="Inter, sans-serif">ROBLOX CORPORATION</text>
-            <text x="1264" y="58" fill="#94a3b8" font-size="20" text-anchor="end" font-family="Inter, sans-serif">Q3 2026 • SEC Form 10-Q</text>
-            <line x1="56" y1="84" x2="1264" y2="84" stroke="#1e293b" stroke-width="2" />
+            <rect x="0" y="0" width="1320" height="560" rx="24" fill="#0d0d0f" />
+            <text x="56" y="58" fill="#f4f4f5" font-size="24" font-weight="800" font-family="Inter, sans-serif">ROBLOX CORPORATION</text>
+            <text x="1264" y="58" fill="#a1a1aa" font-size="20" text-anchor="end" font-family="Inter, sans-serif">Q3 2026 • SEC Form 10-Q</text>
             <text x="56" y="176" fill="#ffffff" font-size="76" font-weight="800" font-family="Inter, sans-serif">138M</text>
-            <text x="56" y="212" fill="#94a3b8" font-size="22" font-family="Inter, sans-serif">Average Daily Active Users (DAUs)</text>
-            <line x1="56" y1="248" x2="1264" y2="248" stroke="#1e293b" stroke-width="2" />
+            <text x="56" y="212" fill="#a1a1aa" font-size="22" font-family="Inter, sans-serif">Average Daily Active Users (DAUs)</text>
             <text x="56" y="336" fill="#f87171" font-size="64" font-weight="800" font-family="Inter, sans-serif">1.8M</text>
-            <text x="56" y="370" fill="#cbd5e1" font-size="20" font-family="Inter, sans-serif">Daily Paying Users • Q3 2026</text>
+            <text x="56" y="370" fill="#d4d4d8" font-size="20" font-family="Inter, sans-serif">Daily Paying Users • Q3 2026</text>
             <text x="680" y="336" fill="#ffffff" font-size="64" font-weight="800" font-family="Inter, sans-serif">2.3M</text>
-            <text x="680" y="370" fill="#94a3b8" font-size="20" font-family="Inter, sans-serif">Daily Paying Users • Q3 2025</text>
-            <line x1="56" y1="406" x2="1264" y2="406" stroke="#1e293b" stroke-width="2" />
+            <text x="680" y="370" fill="#a1a1aa" font-size="20" font-family="Inter, sans-serif">Daily Paying Users • Q3 2025</text>
             <text x="56" y="486" fill="#4ade80" font-size="56" font-weight="800" font-family="Inter, sans-serif">+16% YoY</text>
-            <text x="56" y="520" fill="#cbd5e1" font-size="22" font-family="Inter, sans-serif">Revenue Growth ($1.572B vs. $1.360B)</text>
+            <text x="56" y="520" fill="#d4d4d8" font-size="22" font-family="Inter, sans-serif">Revenue Growth ($1.572B vs. $1.360B)</text>
           </svg>
         {:else}
           <svg id="asset-svg" viewBox="0 0 1320 460" class="w-full max-w-5xl rounded-2xl">
-            <rect x="4" y="4" width="1312" height="452" rx="24" fill="#12151e" stroke="#334155" stroke-width="2" />
+            <rect x="0" y="0" width="1320" height="460" rx="24" fill="#0d0d0f" />
             <text x="56" y="68" fill="#ffffff" font-size="38" font-weight="800" font-family="Inter, sans-serif">Developer Exchange (DevEx)</text>
-            <rect x="56" y="106" width="1208" height="148" rx="16" fill="#1e2330" stroke="#334155" stroke-width="1.5" />
-            <text x="90" y="148" fill="#94a3b8" font-size="20" font-family="Inter, sans-serif">Money is waiting for you!</text>
+            <rect x="56" y="106" width="1208" height="148" rx="16" fill="#17171a" />
+            <text x="90" y="148" fill="#a1a1aa" font-size="20" font-family="Inter, sans-serif">Money is waiting for you!</text>
             <text x="90" y="216" fill="#ffffff" font-size="48" font-weight="800" font-family="Inter, sans-serif">R$ 158,431</text>
             <rect x="1030" y="148" width="200" height="64" rx="12" fill="#0ea5e9" />
             <text x="1130" y="188" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">CASH OUT</text>
-            <rect x="48" y="294" width="760" height="46" rx="8" fill="#facc15" fill-opacity="0.28" class="animate-sweep" />
+            <rect x="48" y="294" width="845" height="46" rx="8" fill="#facc15" fill-opacity="0.28" class="animate-sweep" />
             <text x="56" y="326" fill="#facc15" font-size="28" font-weight="800" font-family="Inter, sans-serif">Current Exchange Rate: 30,000 Robux = $105.00 USD</text>
-            <text x="56" y="382" fill="#94a3b8" font-size="22" font-family="Inter, sans-serif">Turn community-built Roblox experiences into real-world payouts.</text>
+            <text x="56" y="382" fill="#a1a1aa" font-size="22" font-family="Inter, sans-serif">Turn community-built Roblox experiences into real-world payouts.</text>
           </svg>
         {/if}
       {/key}
